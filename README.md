@@ -35,7 +35,7 @@
 ---
 
 <a id="the-agentic-loop"></a>
-## 🔁 The agentic loop
+## The agentic loop
 
 The machine learning model does more than predict: it guides the agent. It shows what is slowing adoption, the agent picks a change to fix it, and the model predicts again to see whether it would help.
 
@@ -50,7 +50,7 @@ The agent has a budget of 8 tool calls per pet, which can be changed. It only te
 
 ---
 
-## 📖 Overview
+## Overview
 
 Adoption Accelerator predicts how quickly a pet will be adopted on the [PetFinder.my](https://www.kaggle.com/competitions/petfinder-adoption-prediction) platform. It reads three kinds of input at once, tabular attributes, the free-text listing description, and the pet's photos, and runs them through a multimodal feature pipeline and a soft-voting ensemble of gradient-boosted trees. The output is a probability distribution over five adoption-speed classes, plus SHAP explanations that say which features drove the score.
 
@@ -61,13 +61,13 @@ On top of that sits a generative layer: a LangGraph multi-agent system I call th
 ---
 
 <a id="features"></a>
-## ✨ Features
+## Features
 
 <table>
 <tr>
 <td width="50%">
 
-### 🔬 **Multimodal Prediction**
+### **Multimodal Prediction**
 - Reads tabular attributes, text descriptions, and photos
 - Predicts adoption speed across five ordinal classes
 - Late fusion of features extracted per modality
@@ -75,7 +75,7 @@ On top of that sits a generative layer: a LangGraph multi-agent system I call th
 </td>
 <td width="50%">
 
-### 🏆 **Soft Voting Ensemble**
+### **Soft Voting Ensemble**
 - LightGBM, XGBoost, and CatBoost, tuned with Optuna
 - Soft-voting probability averaging
 - QWK threshold optimization for the ordinal target
@@ -85,7 +85,7 @@ On top of that sits a generative layer: a LangGraph multi-agent system I call th
 <tr>
 <td width="50%">
 
-### 🧠 **Deep Feature Extraction**
+### **Deep Feature Extraction**
 - 768-dim text embeddings (`all-mpnet-base-v2`)
 - PCA-reduced image embeddings (`EfficientNet V2-S`)
 - Google Vision and NLP metadata features
@@ -93,7 +93,7 @@ On top of that sits a generative layer: a LangGraph multi-agent system I call th
 </td>
 <td width="50%">
 
-### 🔍 **SHAP Interpretability**
+### **SHAP Interpretability**
 - Per-prediction and global SHAP explanations
 - Attribution split by modality (tabular, text, image, metadata)
 - Counterfactual what-if analysis
@@ -103,7 +103,7 @@ On top of that sits a generative layer: a LangGraph multi-agent system I call th
 <tr>
 <td width="50%">
 
-### 🤖 **Evidence Board Agents**
+### **Evidence Board Agents**
 - LangGraph graph: vision analyst, data analyst, recommender, synthesizer
 - Every recommendation is re-measured on the real ensemble, not guessed
 - Grounded copy: the writer can only claim traits the vision model saw
@@ -111,7 +111,7 @@ On top of that sits a generative layer: a LangGraph multi-agent system I call th
 </td>
 <td width="50%">
 
-### 🖥️ **"The Dossier" Frontend**
+### **"The Dossier" Frontend**
 - Next.js 16 interface over a typed BFF layer
 - Verdict on a Speed Spectrum, each photo paired with its assessment
 - Exports a finished listing (ad + evidence brief) to HTML/PDF
@@ -123,33 +123,33 @@ On top of that sits a generative layer: a LangGraph multi-agent system I call th
 ---
 
 <a id="architecture"></a>
-## 🏗 Architecture
+## Architecture
 
 The system has four layers with one-way dependencies:
 
 ```mermaid
 graph TB
-    subgraph CONFIG["⚙️ Configuration Layer"]
+    subgraph CONFIG["Configuration Layer"]
         YAML["configs/ (YAML settings)"]
     end
 
-    subgraph CORE["🔬 Core ML Library: src/adoption_accelerator/"]
-        DATA["📂 data/"] --> FEAT["🧩 features/"]
-        FEAT --> TRAIN["🏋️ training/"]
-        TRAIN --> INF["🎯 inference/"]
-        INTERP["🔍 interpretability/"] --> INF
+    subgraph CORE["Core ML Library: src/adoption_accelerator/"]
+        DATA["data/"] --> FEAT["features/"]
+        FEAT --> TRAIN["training/"]
+        TRAIN --> INF["inference/"]
+        INTERP["interpretability/"] --> INF
     end
 
-    subgraph AGENTS["🤖 Evidence Board: src/adoption_accelerator/agents/"]
-        A_GRAPH["graph.py & state.py"] --> A_NODES["📂 nodes/"]
-        A_NODES --> A_TOOLS["📂 tools/"]
-        A_NODES --> A_PROMPTS["📂 prompts/"]
-        A_TOOLS --> A_GUARD["📂 guardrails/"]
+    subgraph AGENTS["Evidence Board: src/adoption_accelerator/agents/"]
+        A_GRAPH["graph.py & state.py"] --> A_NODES["nodes/"]
+        A_NODES --> A_TOOLS["tools/"]
+        A_NODES --> A_PROMPTS["prompts/"]
+        A_TOOLS --> A_GUARD["guardrails/"]
     end
 
-    subgraph APP["🌐 Application Layer"]
-        API["⚡ FastAPI\n(Backend: port 8000)"]
-        NEXT["🖥️ Next.js Dossier\n(Frontend: port 3000)"]
+    subgraph APP["Application Layer"]
+        API["FastAPI\n(Backend: port 8000)"]
+        NEXT["Next.js Dossier\n(Frontend: port 3000)"]
 
         API -- "AdoptionReport" --> NEXT
     end
@@ -159,46 +159,46 @@ graph TB
     AGENTS --> APP
 ```
 
-### 🎯 Layer responsibilities
+### Layer responsibilities
 
 | Layer | Responsibility | Consumers |
 |-------|---------------|-----------|
-| ⚙️ **Configuration** | YAML settings for paths, seeds, hyperparameters, and agent model roles. One source of truth. | All layers |
-| 🔬 **Core ML Library** | Data ingestion, validation, multimodal feature engineering, training, inference, and SHAP interpretability. | Notebooks, App, Agents |
-| 📓 **Notebooks** | Research and experimentation. Thin orchestration over the core library. | Data scientists |
-| 🤖 **Evidence Board** | LangGraph agents that read the ML outputs and the photos, then generate the narrative, recommendations, and listing copy. | Backend |
-| ⚡ **Backend** | FastAPI service wrapping the inference pipeline and the agent graph. REST over the whole flow. | Frontend |
-| 🖥️ **Frontend** | Next.js "Dossier" for submitting a profile and reading the report. Server-side BFF proxy, OpenAPI-typed. | End users |
+| **Configuration** | YAML settings for paths, seeds, hyperparameters, and agent model roles. One source of truth. | All layers |
+| **Core ML Library** | Data ingestion, validation, multimodal feature engineering, training, inference, and SHAP interpretability. | Notebooks, App, Agents |
+| **Notebooks** | Research and experimentation. Thin orchestration over the core library. | Data scientists |
+| **Evidence Board** | LangGraph agents that read the ML outputs and the photos, then generate the narrative, recommendations, and listing copy. | Backend |
+| **Backend** | FastAPI service wrapping the inference pipeline and the agent graph. REST over the whole flow. | Frontend |
+| **Frontend** | Next.js "Dossier" for submitting a profile and reading the report. Server-side BFF proxy, OpenAPI-typed. | End users |
 
 ---
 
 <a id="data-pipeline"></a>
-## 📊 Data Pipeline
+## Data Pipeline
 
 Features are extracted from four modalities independently, then joined into one matrix for training.
 
 ```mermaid
 graph LR
-    subgraph INPUT["📥 Raw Data"]
+    subgraph INPUT["Raw Data"]
         CSV["train.csv"]
         DESC["Description column"]
         IMG["train_images/"]
         META["metadata/ & sentiment/"]
     end
 
-    subgraph PIPELINES["🔧 Feature Pipelines"]
-        TAB["📋 Tabular Pipeline"]
-        TXT["📝 Text Pipeline"]
-        IMP["🖼️ Image Pipeline"]
-        MDP["📊 Metadata Pipeline"]
+    subgraph PIPELINES["Feature Pipelines"]
+        TAB["Tabular Pipeline"]
+        TXT["Text Pipeline"]
+        IMP["Image Pipeline"]
+        MDP["Metadata Pipeline"]
     end
 
-    subgraph OUTPUT["📤 Feature Store"]
+    subgraph OUTPUT["Feature Store"]
         T_OUT["tabular/v1/"]
         X_OUT["text/v1/"]
         I_OUT["image/v1/"]
         M_OUT["metadata/v1/"]
-        INT["🎯 integrated/v1/"]
+        INT["integrated/v1/"]
     end
 
     CSV --> TAB --> T_OUT
@@ -212,7 +212,7 @@ graph LR
     M_OUT --> INT
 ```
 
-### 📋 Tabular features
+### Tabular features
 
 > **Notebook:** `07_feature_engineering_tabular.ipynb`
 
@@ -230,7 +230,7 @@ graph LR
 
 > Statistics fitted on train are applied to test the same way, so nothing leaks across the split.
 
-### 📝 Text features
+### Text features
 
 > **Notebook:** `08_feature_extraction_text.ipynb`
 
@@ -244,7 +244,7 @@ graph LR
 
 **Why `all-mpnet-base-v2`:** MPNet (Song et al., 2020), fine-tuned with the Sentence-BERT framework (Reimers & Gurevych, 2019), scores well on semantic text similarity benchmarks and handles sequences up to 384 tokens. That covers most listing descriptions in one pass and gives a representation that carries tone and intent, both of which correlate with how a listing performs.
 
-### 🖼️ Image features
+### Image features
 
 > **Notebook:** `09_feature_extraction_images.ipynb`
 
@@ -259,7 +259,7 @@ graph LR
 
 **Why `EfficientNet V2-S`:** EfficientNetV2 (Tan & Le, 2021) gives a good accuracy-per-parameter ratio and runs fast, which matters when embedding thousands of photos. Features come from the penultimate layer, so the 1,280-dim embedding captures composition and visual quality without the memory cost of a large Vision Transformer.
 
-### 📊 Metadata & sentiment features
+### Metadata & sentiment features
 
 > **Notebooks:** `08_feature_extraction_text.ipynb` (sentiment) & `09_feature_extraction_images.ipynb` (vision metadata)
 
@@ -270,7 +270,7 @@ graph LR
 | **Vision API: crop hints** | Crop confidence score (a proxy for composition quality) |
 | **NLP API: sentiment** | Document score and magnitude, sentence-level aggregations, entity count |
 
-### 🔗 Feature fusion
+### Feature fusion
 
 > **Notebook:** `10_feature_integration.ipynb`
 
@@ -289,9 +289,9 @@ integrated/v1/train.parquet = JOIN(tabular, text, image, metadata) ON PetID
 ---
 
 <a id="model-architecture"></a>
-## 🏆 Model Architecture
+## Model Architecture
 
-### 📏 Baseline models
+### Baseline models
 
 > **Notebook:** `11_modeling_baseline.ipynb`
 
@@ -305,7 +305,7 @@ Five baselines set the performance floor using **Stratified 5-Fold CV** (`random
 | `DecisionTreeClassifier` | Non-linear baseline (single tree) |
 | `LGBMClassifier` (default) | Gradient-boosted baseline |
 
-### ⚡ Hyperparameter optimization
+### Hyperparameter optimization
 
 > **Notebook:** `12_modeling_tuning.ipynb`
 
@@ -321,7 +321,7 @@ The top three configurations per family (nine models total) are re-checked with 
 
 > **On that gap:** it is reported, not enforced. Every tuned model here memorizes the training folds — LightGBM reaches a train QWK of ~0.999 against ~0.43 on validation, XGBoost ~0.96, CatBoost ~0.83. That is ordinary for gradient-boosted trees on this many features, and it is why model selection is driven by the cross-validated score rather than by the gap.
 
-### 🎯 Final model: soft voting ensemble
+### Final model: soft voting ensemble
 
 The production model averages the predicted probabilities of the tuned LightGBM, XGBoost, and CatBoost. Each library handles the data a little differently (CatBoost is strong on high-cardinality categoricals, the three use different regularization), so averaging their probabilities is steadier than any single model across the ordinal target.
 
@@ -329,21 +329,21 @@ The production model averages the predicted probabilities of the tuned LightGBM,
 
 ```mermaid
 graph TB
-    INPUT["📥 Pet Profile"] --> SPLIT{{"Fan-out"}}
+    INPUT["Pet Profile"] --> SPLIT{{"Fan-out"}}
 
-    SPLIT --> LGBM["🟢 LightGBM\n(tuned)"]
-    SPLIT --> XGB["🔵 XGBoost\n(tuned)"]
-    SPLIT --> CB["🟡 CatBoost\n(tuned)"]
+    SPLIT --> LGBM["LightGBM\n(tuned)"]
+    SPLIT --> XGB["XGBoost\n(tuned)"]
+    SPLIT --> CB["CatBoost\n(tuned)"]
 
-    LGBM --> |"P(y=0..4)"| AVG["📊 Average\nProbabilities"]
+    LGBM --> |"P(y=0..4)"| AVG["Average\nProbabilities"]
     XGB --> |"P(y=0..4)"| AVG
     CB --> |"P(y=0..4)"| AVG
 
-    AVG --> THRESH["⚙️ Threshold\nOptimization"]
-    THRESH --> PRED["🎯 Predicted\nClass (0-4)"]
+    AVG --> THRESH["Threshold\nOptimization"]
+    THRESH --> PRED["Predicted\nClass (0-4)"]
 ```
 
-### 📈 Performance
+### Performance
 
 | Metric | Score |
 |--------|-------|
@@ -359,21 +359,21 @@ graph TB
 
 > **Read that comparison carefully.** The two numbers are not measured the same way. 0.4933 is a 5-fold cross-validated score with the decision thresholds fitted on the same validation folds it is reported on, which biases it upward. The Kaggle figure is a single held-out private test set. The comparison is a sanity check on the order of magnitude, not a like-for-like ranking.
 
-### ⚙️ Threshold optimization
+### Threshold optimization
 
 AdoptionSpeed is ordinal and QWK punishes far-off misclassifications, so argmax is not the best decision rule:
 
 <table>
 <tr>
-<td width="30px">1️⃣</td>
+<td width="30px">1</td>
 <td>Compute the expected value <code>E = Σ(i × P(y=i))</code> for each sample</td>
 </tr>
 <tr>
-<td>2️⃣</td>
+<td>2</td>
 <td>Fit four threshold boundaries on the validation set to maximize QWK</td>
 </tr>
 <tr>
-<td>3️⃣</td>
+<td>3</td>
 <td>Store the thresholds in <code>thresholds.json</code></td>
 </tr>
 </table>
@@ -382,7 +382,7 @@ AdoptionSpeed is ordinal and QWK punishes far-off misclassifications, so argmax 
 
 ---
 
-## 🔍 Interpretability Layer
+## Interpretability Layer
 
 > **Notebook:** `13_interpretability_diagnostics.ipynb`
 
@@ -401,48 +401,48 @@ Interpretability is part of the design, not an afterthought. It uses SHAP (Lundb
 ---
 
 <a id="generative-ai-multi-agent-system"></a>
-## 🤖 Generative AI Multi-Agent System
+## Generative AI Multi-Agent System
 
 The generative layer connects the ML prediction to language a person can use. It does not retrain or replace the model. It reads the structured outputs (and the photos) and generates guidance through a set of specialized agents, the **Evidence Board**.
 
-### 🔄 Agent graph topology
+### Agent graph topology
 
 ```mermaid
 graph TB
-    Start(["📥 Pet Profile"]) --> ORCH["🚪 Orchestrator"]
-    ORCH --> INF["🎯 Inference\n(ensemble + SHAP)"]
+    Start(["Pet Profile"]) --> ORCH["Orchestrator"]
+    ORCH --> INF["Inference\n(ensemble + SHAP)"]
 
-    INF --> |"photos present"| VIS["👁️ Visual Analyst\n(vision LLM)"]
-    INF --> DATA["📊 Data Analyst\n(reads SHAP)"]
+    INF --> |"photos present"| VIS["Visual Analyst\n(vision LLM)"]
+    INF --> DATA["Data Analyst\n(reads SHAP)"]
 
-    VIS --> REC["🛠️ Recommendation Agent\n(re-measures on the ensemble)"]
+    VIS --> REC["Recommendation Agent\n(re-measures on the ensemble)"]
     DATA --> REC
 
-    REC --> SYN["✍️ Synthesizer\n(narrative + grounded listing)"]
-    SYN --> AGG["🔗 Aggregator"]
-    AGG --> END(["✅ AdoptionReport"])
+    REC --> SYN["Synthesizer\n(narrative + grounded listing)"]
+    SYN --> AGG["Aggregator"]
+    AGG --> END(["AdoptionReport"])
 ```
 
-### ⚡ Phase 1: deterministic (ML)
+### Phase 1: deterministic (ML)
 
 The inference node runs the full ML pipeline synchronously and passes the result down the graph:
 
 <table>
 <tr>
-<td width="30px">1️⃣</td>
+<td width="30px">1</td>
 <td><b>Preprocessor</b>: raw input is mapped to the feature matrix using the exact states fitted during training.</td>
 </tr>
 <tr>
-<td>2️⃣</td>
+<td>2</td>
 <td><b>Predictor</b>: the soft-voting ensemble returns class probabilities and the threshold-optimized class.</td>
 </tr>
 <tr>
-<td>3️⃣</td>
+<td>3</td>
 <td><b>Explainer</b>: local SHAP values are computed, grouped by modality, and reduced to the top drivers.</td>
 </tr>
 </table>
 
-### 🧠 Phase 2: generative (LLM)
+### Phase 2: generative (LLM)
 
 The agents run on top of the deterministic result. Each one has a narrow job:
 
@@ -453,14 +453,14 @@ The agents run on top of the deterministic result. Each one has a narrow job:
 | **Recommendation Agent** | Proposes changes and tests them | Drivers, current profile | Ranked actions, each with an impact **re-measured on the real ensemble** |
 | **Synthesizer** | Writes the report copy | Everything above | Narrative, headline, and a rewritten listing description |
 
-### 🌉 What keeps the generative layer honest
+### What keeps the generative layer honest
 
 - **Measured, not estimated.** When the recommender says "add a second clear photo moves this up a class," that number comes from re-running the actual ensemble with the change applied, not from the LLM's guess. The summary shown to the user is derived from the measured probability shift, so a change that moves nothing is reported as no measurable change, and one that moves the wrong way is reported as moving the wrong way.
 - **Grounded copy.** The synthesizer can only mention visual traits the vision model actually reported. If a trait was not observed, the rewritten description drops it.
 - **Deterministic core always present.** The prediction and SHAP always ship. If the vision model or an LLM call fails, the report still renders and states plainly what was unavailable, rather than inventing content.
 - **Per-role models, set in YAML.** Which model runs each node, and its reasoning effort and timeout, lives in `configs/agents/`. Swapping a model is a config edit.
 
-### 🔄 Shared agent state
+### Shared agent state
 
 ```
 AgentState:
@@ -480,7 +480,7 @@ The aggregator folds this into a single `AdoptionReport` (with metadata for timi
 ---
 
 <a id="configuration-driven-design"></a>
-## ⚙️ Configuration-Driven Design
+## Configuration-Driven Design
 
 Model and agent organization lives in declarative YAML under `configs/`, so most changes are a config edit rather than a code change:
 
@@ -495,61 +495,61 @@ Model and agent organization lives in declarative YAML under `configs/`, so most
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 adoption_accelerator/
 │
-├── 📄 pyproject.toml                         # Project config (uv/pip)
-├── 📄 README.md                              # This file
-├── 📄 docker-compose.yml                     # Container orchestration
+├── pyproject.toml                              # Project config (uv/pip)
+├── README.md                                   # This file
+├── docker-compose.yml                          # Container orchestration
 │
-├── 📂 configs/                               # ⚙️ Declarative YAML config
-│   ├── training/                             # Baseline & tuned training configs
-│   ├── inference/                            # Serving config (bundle, thresholds, latency)
-│   └── agents/                               # LLM catalog, per-role models, timeouts
+├── configs/                                    # Declarative YAML config
+│   ├── training/                               # Baseline & tuned training configs
+│   ├── inference/                              # Serving config (bundle, thresholds, latency)
+│   └── agents/                                 # LLM catalog, per-role models, timeouts
 │
-├── 📂 src/adoption_accelerator/              # 🔬 Core ML + agent library
-│   ├── config.py                             # YAML loader, path resolver
-│   ├── 📂 data/                              # Schemas, ingestion, validation, cleaning
-│   ├── 📂 features/                          # Tabular, text, image, metadata pipelines
-│   ├── 📂 training/                          # Trainer, evaluation, model selection
-│   ├── 📂 inference/                         # Contracts, preprocessor, predictor, pipeline
-│   ├── 📂 interpretability/                  # SHAP explainer, counterfactual engine
-│   └── 📂 agents/                            # 🤖 Evidence Board
-│       ├── graph.py & state.py               # LangGraph graph + shared state
-│       ├── contracts.py                      # AdoptionReport and evidence types
-│       ├── 📂 nodes/                         # orchestrator, inference, visual_analyst,
-│       │                                     #   data_analyst, recommendation_agent,
-│       │                                     #   synthesizer, aggregator
-│       ├── 📂 tools/                         # Prediction and measurement adapters
-│       ├── 📂 prompts/                       # Per-role system prompts
-│       └── 📂 guardrails/                    # Grounding and validation
+├── src/adoption_accelerator/                   # Core ML + agent library
+│   ├── config.py                               # YAML loader, path resolver
+│   ├── data/                                   # Schemas, ingestion, validation, cleaning
+│   ├── features/                               # Tabular, text, image, metadata pipelines
+│   ├── training/                               # Trainer, evaluation, model selection
+│   ├── inference/                              # Contracts, preprocessor, predictor, pipeline
+│   ├── interpretability/                       # SHAP explainer, counterfactual engine
+│   └── agents/                                 # Evidence Board
+│       ├── graph.py & state.py                 # LangGraph graph + shared state
+│       ├── contracts.py                        # AdoptionReport and evidence types
+│       ├── nodes/                              # orchestrator, inference, visual_analyst,
+│       │                                       #   data_analyst, recommendation_agent,
+│       │                                       #   synthesizer, aggregator
+│       ├── tools/                              # Prediction and measurement adapters
+│       ├── prompts/                            # Per-role system prompts
+│       └── guardrails/                         # Grounding and validation
 │
-├── 📂 notebooks/                             # 📓 Research notebooks (00 to 14)
-│                                             #   data → features → modeling → inference
+├── notebooks/                                  # Research notebooks (00 to 14)
+│                                               #   data → features → modeling → inference
 │
-├── 📂 app/api/                               # ⚡ FastAPI backend over the agent graph
-├── 📂 frontend/                              # 🖥️ Next.js "Dossier" interface
+├── app/api/                                    # FastAPI backend over the agent graph
+├── frontend/                                   # Next.js "Dossier" interface
 │
-├── 📂 data/                                  # 📦 Raw, cleaned, and versioned feature store
-│   └── 📂 features/                          # tabular/ text/ image/ metadata/ integrated/ (v1)
+├── data/                                       # Raw, cleaned, and versioned feature store
+│   └── features/                               # tabular/ text/ image/ metadata/ integrated/ (v1)
 │
-├── 📂 artifacts/models/                      # 🏆 Model artifacts
-│   ├── 📂 tuned_v1/                          # Production bundle: model, explainer,
-│   │                                         #   feature_schema, config.yaml, thresholds,
-│   │                                         #   metrics, oof_predictions
-│   └── image_pca_v1.joblib                   # Fitted PCA for image embeddings
+├── artifacts/models/                           # Model artifacts
+│   ├── tuned_v1/                               # Production bundle: model, explainer,
+│   │                                           #   feature_schema, config.yaml, thresholds,
+│   │                                           #   metrics, oof_predictions
+│   └── image_pca_v1.joblib                     # Fitted PCA for image embeddings
 │
-├── 📂 tests/                                 # ✅ pytest (backend + agents)
-├── 📂 reports/                               # 📊 Figures and metrics
-└── 📂 docs/                                  # 📖 Specs, architecture, planning
+├── tests/                                      # pytest (backend + agents)
+├── reports/                                    # Figures and metrics
+└── docs/                                       # Specs, architecture, planning
 ```
 
 ---
 
 <a id="installation"></a>
-## 🚀 Installation
+## Installation
 
 ### Prerequisites
 
@@ -582,7 +582,7 @@ LOG_LEVEL=INFO
 ---
 
 <a id="usage"></a>
-## 💻 Usage
+## Usage
 
 ### Starting the application
 
@@ -598,24 +598,24 @@ cd frontend && npm install && npm run dev
 
 Open **http://localhost:3000**. With an `OPENAI_API_KEY` set, the generative layers run; without one, the deterministic prediction still renders and the UI says what was skipped.
 
-### 📝 Application flow
+### Application flow
 
 <table>
 <tr>
-<td width="30px">1️⃣</td>
+<td width="30px">1</td>
 <td><b>Submit a profile</b><br/>Fill the wizard with tabular attributes, a description, and photos.</td>
 </tr>
 <tr>
-<td>2️⃣</td>
+<td>2</td>
 <td><b>Prediction</b><br/>The ensemble scores the profile and returns probabilities and SHAP drivers.</td>
 </tr>
 <tr>
-<td>3️⃣</td>
+<td>3</td>
 <td><b>Report</b><br/>The Dossier shows the verdict on a Speed Spectrum, pairs each photo with its assessment, lists measured recommendations, and exports a finished listing.</td>
 </tr>
 </table>
 
-### 🎯 Prediction classes
+### Prediction classes
 
 | Class | Label | Meaning |
 |-------|-------|---------|
@@ -627,7 +627,7 @@ Open **http://localhost:3000**. With an `OPENAI_API_KEY` set, the generative lay
 
 ---
 
-## 🛠 Development
+## Development
 
 ### Tech stack
 
@@ -653,7 +653,7 @@ npm run test          # Vitest unit tests
 npx playwright test   # end-to-end (needs the backend running)
 ```
 
-### 🔒 Reproducibility
+### Reproducibility
 
 | Mechanism | Guarantee |
 |-----------|----------|
@@ -667,7 +667,7 @@ npx playwright test   # end-to-end (needs the backend running)
 
 ---
 
-## 📄 License
+## License
 
 MIT License. See [LICENSE](LICENSE).
 
@@ -677,6 +677,6 @@ MIT License. See [LICENSE](LICENSE).
 
 **Built with 🐾 for pets waiting to find their homes**
 
-[⬆ Back to top](#-adoption-accelerator)
+[Back to top](#-adoption-accelerator)
 
 </div>
