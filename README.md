@@ -34,6 +34,22 @@
 
 ---
 
+<a id="the-agentic-loop"></a>
+## 🔁 The agentic loop
+
+The machine learning model does more than predict: it guides the agent. It shows what is slowing adoption, the agent picks a change to fix it, and the model predicts again to see whether it would help.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/agent-loop-dark.svg" />
+    <img src=".github/assets/agent-loop-light.svg" alt="Decision tree of the agentic loop. The model makes a first prediction, the agent finds the weak points and suggests a change, and the model predicts again. If adoption is not faster, the agent tries another idea. If it is, the agent recommends the change with its measured effect." width="720" />
+  </picture>
+</p>
+
+The agent has a budget of 8 tool calls per pet, which can be changed. It only tests things a shelter can act on, such as photos, videos, the fee and vaccination, and every recommendation carries the effect the model measured. More in [the multi-agent system](#generative-ai-multi-agent-system).
+
+---
+
 ## 📖 Overview
 
 Adoption Accelerator predicts how quickly a pet will be adopted on the [PetFinder.my](https://www.kaggle.com/competitions/petfinder-adoption-prediction) platform. It reads three kinds of input at once, tabular attributes, the free-text listing description, and the pet's photos, and runs them through a multimodal feature pipeline and a soft-voting ensemble of gradient-boosted trees. The output is a probability distribution over five adoption-speed classes, plus SHAP explanations that say which features drove the score.

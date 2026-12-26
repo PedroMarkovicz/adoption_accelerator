@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 560" width="660" height="560" role="img" aria-labelledby="t" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title id="t">The agentic loop: first prediction, find the weak points, suggest a change, predict again. Is adoption faster? If no, try another idea. If yes, recommend it.</title>
+<path d="M306,388H470V204H310" fill="none" stroke="#525c80" stroke-width="2" stroke-linejoin="round"/>
+<path d="M318,197L307,204L318,211" fill="none" stroke="#525c80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290,24V114M290,294V372" stroke="#dd6b20" stroke-width="3"/>
+<path d="M290,114V294M290,404V482" stroke="#2f5bd3" stroke-width="3"/>
+<circle cx="290" cy="24" r="11" fill="#dd6b20"/><circle cx="290" cy="114" r="11" fill="#2f5bd3"/><circle cx="290" cy="204" r="11" fill="#2f5bd3"/><circle cx="290" cy="294" r="11" fill="#dd6b20"/><circle cx="290" cy="482" r="11" fill="#2f5bd3"/>
+<path d="M290,372L306,388L290,404L274,388Z" fill="none" stroke="#2f5bd3" stroke-width="3" stroke-linejoin="round"/>
+<text x="258" y="21" text-anchor="end" font-size="17" font-weight="600" fill="#16224f">First prediction</text><text x="258" y="42" text-anchor="end" font-size="14.5" fill="#525c80">how fast will this pet be adopted?</text>
+<text x="258" y="111" text-anchor="end" font-size="17" font-weight="600" fill="#16224f">Find the weak points</text><text x="258" y="132" text-anchor="end" font-size="14.5" fill="#525c80">what the model says slows adoption</text>
+<text x="258" y="201" text-anchor="end" font-size="17" font-weight="600" fill="#16224f">Suggest a change</text><text x="258" y="222" text-anchor="end" font-size="14.5" fill="#525c80">such as more photos or a video</text>
+<text x="258" y="291" text-anchor="end" font-size="17" font-weight="600" fill="#16224f">Predict again</text><text x="258" y="312" text-anchor="end" font-size="14.5" fill="#525c80">with that change</text>
+<text x="258" y="385" text-anchor="end" font-size="17" font-weight="600" fill="#16224f">Is adoption faster?</text><text x="258" y="406" text-anchor="end" font-size="14.5" fill="#525c80">than the original listing</text>
+<text x="258" y="479" text-anchor="end" font-size="17" font-weight="600" fill="#16224f">Recommend it</text><text x="258" y="500" text-anchor="end" font-size="14.5" fill="#525c80">with the measured effect</text>
+<text x="384.0" y="376" text-anchor="middle" font-size="14.5" fill="#525c80">No</text>
+<text x="306" y="440" text-anchor="start" font-size="14.5" fill="#525c80">Yes</text>
+<text x="490" y="293" text-anchor="start" font-size="17" font-weight="600" fill="#16224f">Try another idea</text><text x="490" y="314" text-anchor="start" font-size="14.5" fill="#525c80">using what it learned</text>
+<rect x="174" y="543" width="22" height="5" rx="2.5" fill="#2f5bd3"/><text x="204" y="551" text-anchor="start" font-size="14.5" fill="#16224f">AI agent</text>
+<rect x="290" y="543" width="22" height="5" rx="2.5" fill="#dd6b20"/><text x="320" y="551" text-anchor="start" font-size="14.5" fill="#16224f">Machine learning model</text>
+</svg>
